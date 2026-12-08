@@ -1,0 +1,35 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Verify Godot project
+        run: |
+          test -f project.godot
+          test -f export_presets.cfg
+          mkdir -p build
+          godot --version
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android APK
+        run: godot --headless --path . --verbose --export-debug "Android" build/isekai-rpg.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: isekai-rpg-android-apk
+          path: build/isekai-rpg.apk
+          if-no-files-found: error
