@@ -119,7 +119,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . \
+          godot --headless --verbose --path . \
             --export-debug "Android" build/isekai-rpg.apk
           test -s build/isekai-rpg.apk
 
